@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ماشین حساب Pro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{min-height:100vh;display:flex;justify-content:center;align-items:center;background:radial-gradient(circle at top left,#5038ff55,transparent 35%),radial-gradient(circle at bottom right,#00d4ff44,transparent 35%),#090b14;color:#fff;padding:20px}
+.calculator{width:430px;max-width:100%;background:#ffffff14;border:1px solid #ffffff26;backdrop-filter:blur(25px);border-radius:28px;padding:20px;box-shadow:0 30px 80px #0008}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.title{font-size:20px;font-weight:bold}
+.theme{border:0;background:#ffffff1a;color:#fff;border-radius:50%;width:42px;height:42px;cursor:pointer;font-size:20px}
+.display{background:#0000004d;border-radius:20px;padding:20px;margin-bottom:15px;min-height:125px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.expression{color:#aaa;font-size:18px;min-height:28px;direction:ltr;text-align:right;word-break:break-all}.result{font-size:38px;font-weight:bold;direction:ltr;text-align:right;margin-top:8px;word-break:break-all}
+.memory,.scientific,.buttons{display:grid;gap:7px}.memory{grid-template-columns:repeat(4,1fr);margin-bottom:10px}.scientific{grid-template-columns:repeat(5,1fr);margin-bottom:10px}.buttons{grid-template-columns:repeat(4,1fr);gap:9px}
+button{border:0;color:#fff;cursor:pointer;transition:.15s;border-radius:14px}button:hover{transform:translateY(-2px);filter:brightness(1.25)}button:active{transform:scale(.94)}
+.memory button{background:#ffffff12;height:35px;font-size:12px}.scientific button{height:43px;background:#5046ff2e;font-size:13px}.buttons button{height:58px;font-size:20px;background:#ffffff17}
+.operator{background:#6446ff59!important}.clear{background:#ff46595c!important}.equal{background:linear-gradient(135deg,#684cff,#00bfff)!important;grid-row:span 2;height:125px!important}.zero{grid-column:span 2}
+.history{margin-top:15px;border-top:1px solid #ffffff1a;padding-top:12px}.history-title{display:flex;justify-content:space-between;color:#aaa;margin-bottom:8px}.history-title button{background:none;color:#ff687d}.history-list{max-height:120px;overflow-y:auto}.history-item{padding:8px;margin:4px 0;border-radius:10px;background:#ffffff0d;cursor:pointer;direction:ltr;text-align:right;font-size:13px}
+.light{background:radial-gradient(circle at top left,#7b6cff66,transparent 35%),#eef2ff;color:#111}.light .calculator{background:#ffffffa6;border-color:#fff}.light .display{background:#ffffffb3}.light .result,.light .title{color:#111}.light button{color:#111}
+@media(max-width:450px){.calculator{padding:14px}.result{font-size:30px}.buttons button{height:52px}}
+</style>
+</head>
+<body>
+<div class="calculator">
+<div class="top"><div class="title">🧠 ماشین حساب Pro</div><button class="theme" onclick="toggleTheme()">🌙</button></div>
+<div class="display"><div class="expression" id="expression"></div><div class="result" id="result">0</div></div>
+<div class="memory"><button onclick="memoryClear()">MC</button><button onclick="memoryRecall()">MR</button><button onclick="memoryAdd()">M+</button><button onclick="memorySubtract()">M−</button></div>
+<div class="scientific">
+<button onclick="scientific('sin')">sin</button><button onclick="scientific('cos')">cos</button><button onclick="scientific('tan')">tan</button><button onclick="scientific('log')">log</button><button onclick="scientific('ln')">ln</button>
+<button onclick="scientific('sqrt')">√</button><button onclick="scientific('square')">x²</button><button onclick="scientific('cube')">x³</button><button onclick="insert('π')">π</button><button onclick="insert('e')">e</button>
+</div>
+<div class="buttons">
+<button class="clear" onclick="clearAll()">AC</button><button onclick="backspace()">⌫</button><button onclick="percent()">%</button><button class="operator" onclick="insert('/')">÷</button>
+<button onclick="insert('7')">7</button><button onclick="insert('8')">8</button><button onclick="insert('9')">9</button><button class="operator" onclick="insert('*')">×</button>
+<button onclick="insert('4')">4</button><button onclick="insert('5')">5</button><button onclick="insert('6')">6</button><button class="operator" onclick="insert('-')">−</button>
+<button onclick="insert('1')">1</button><button onclick="insert('2')">2</button><button onclick="insert('3')">3</button><button class="operator" onclick="insert('+')">+</button>
+<button class="zero" onclick="insert('0')">0</button><button onclick="insert('.')">.</button><button class="equal" onclick="calculate()">=</button>
+<button onclick="insert('(')">(</button><button onclick="insert(')')">)</button>
+</div>
+<div class="history"><div class="history-title"><span>📜 تاریخچه</span><button onclick="clearHistory()">پاک کردن</button></div><div class="history-list" id="history"></div></div>
+</div>
+<script>
+let expression="",memory=0;
+const result=document.getElementById("result"),expressionBox=document.getElementById("expression"),historyBox=document.getElementById("history");
+function updateDisplay(){expressionBox.textContent=expression||""}
+function insert(v){if(expression==="خطا")expression="";expression+=v;updateDisplay()}
+function clearAll(){expression="";result.textContent="0";updateDisplay()}
+function backspace(){expression=expression.slice(0,-1);updateDisplay()}
+function evaluate(exp){exp=exp.replace(/π/g,"Math.PI").replace(/\be\b/g,"Math.E");return Function('"use strict";return ('+exp+')')()}
+function percent(){try{let v=evaluate(expression);expression=String(v/100);result.textContent=expression;updateDisplay()}catch{result.textContent="خطا"}}
+function calculate(){if(!expression)return;try{let v=evaluate(expression);if(!isFinite(v))throw 0;v=Number(v.toFixed(12));result.textContent=v;addHistory(expression+" = "+v);expression=String(v);updateDisplay()}catch{result.textContent="خطا"}}
+function scientific(type){try{let v=evaluate(expression||"0"),a;switch(type){case"sin":a=Math.sin(v*Math.PI/180);break;case"cos":a=Math.cos(v*Math.PI/180);break;case"tan":a=Math.tan(v*Math.PI/180);break;case"log":a=Math.log10(v);break;case"ln":a=Math.log(v);break;case"sqrt":a=Math.sqrt(v);break;case"square":a=v**2;break;case"cube":a=v**3}a=Number(a.toFixed(12));addHistory(type+"("+v+") = "+a);expression=String(a);result.textContent=a;updateDisplay()}catch{result.textContent="خطا"}}
+function memoryClear(){memory=0}function memoryRecall(){insert(String(memory))}function memoryAdd(){try{memory+=evaluate(expression||"0")}catch{}}function memorySubtract(){try{memory-=evaluate(expression||"0")}catch{}}
+function addHistory(t){let i=document.createElement("div");i.className="history-item";i.textContent=t;i.onclick=()=>{expression=t.split("=")[0].trim();updateDisplay()};historyBox.prepend(i);while(historyBox.children.length>10)historyBox.removeChild(historyBox.lastChild)}
+function clearHistory(){historyBox.innerHTML=""}
+function toggleTheme(){document.body.classList.toggle("light");document.querySelector(".theme").textContent=document.body.classList.contains("light")?"☀️":"🌙"}
+document.addEventListener("keydown",e=>{if(/[0-9+\-*/().]/.test(e.key))insert(e.key);else if(e.key==="Enter"||e.key==="=")calculate();else if(e.key==="Backspace")backspace();else if(e.key==="Escape")clearAll();else if(e.key==="%")percent()});
+</script>
+</body>
+</html>
